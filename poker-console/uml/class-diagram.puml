@@ -1,0 +1,185 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+abstract class Player {
+  # id: String
+  # name: String
+  # chips: int
+  # holeCards: List<Card>
+  + getId(): String
+  + getName(): String
+  + getChips(): int
+  + getHoleCards(): List<Card>
+  + receiveChips(amount: int): void
+  + placeBet(amount: int): void throws InvalidBetException, InsufficientChipsException
+  + chooseAction(view: GameView): PlayerAction
+}
+class HumanPlayer {
+  - input: Scanner
+  + chooseAction(view: GameView): PlayerAction
+}
+class RandomBot {
+  + chooseAction(view: GameView): PlayerAction
+}
+class CautiousBot {
+  + chooseAction(view: GameView): PlayerAction
+}
+class SmartBot {
+  - settings: BotStrategySettings
+  - EVALUATOR: HandEvaluator
+  + chooseAction(view: GameView): PlayerAction
+  - estimateEquity(view: GameView): double
+  - buildHumanRange(context: HumanRangeContext): List<WeightedHand>
+}
+class CustomBot {
+  + CustomBot(id: String, name: String, chips: int, settings: BotStrategySettings)
+}
+class BotStrategySettings {
+  + equitySamples: int
+  + aggressionPercent: int
+  + bluffFrequencyPercent: int
+  + rangeTightnessPercent: int
+  + actionSensitivityPercent: int
+  + playerRangeEnabled: boolean
+  + bluffingEnabled: boolean
+  + standard(): BotStrategySettings
+  + customDefault(): BotStrategySettings
+}
+class HumanRangeContext {
+  + dealerDistance: int
+  + tableSize: int
+  + actions: List<HandActionObservation>
+}
+class HandActionObservation {
+  + action: ActionType
+  + contribution: int
+  + potBefore: int
+  + currentBetBefore: int
+  + amountToCall: int
+  + currentBetAfter: int
+  + allIn: boolean
+  + board: List<Card>
+}
+interface Bettable {
+  + placeBet(amount: int): void
+}
+interface HandEvaluator {
+  + evaluate(cards: List<Card>): HandValue
+}
+class HoldemHandEvaluator {
+  + evaluate(cards: List<Card>): HandValue
+}
+class HandValue {
+  - rank: HandRank
+  - tieBreakers: List<Integer>
+  + compareTo(other: HandValue): int
+}
+class PlayerRegistry<T extends Player> {
+  - players: List<T>
+  + add(player: T): void
+  + findByName(name: String): Optional<T>
+  + getAll(): List<T>
+}
+class PokerGame {
+  - instance: PokerGame
+  - playerRegistry: PlayerRegistry<Player>
+  - deck: Deck
+  - handEvaluator: HandEvaluator
+  - handPlayers: List<Player>
+  - communityCards: List<Card>
+  - pot: int
+  - currentBet: int
+  - minimumRaise: int
+  - roles: Map<SeatRole, Player>
+  - roundBets: Map<Player, Integer>
+  - totalBets: Map<Player, Integer>
+  - foldedPlayers: Set<Player>
+  - allInPlayers: Set<Player>
+  - raiseRights: Set<Player>
+  - PokerGame(registry: PlayerRegistry<Player>, deck: Deck, evaluator: HandEvaluator)
+  + getInstance(): PokerGame
+  + addPlayer(player: Player): void
+  + findPlayerByName(name: String): Optional<Player>
+  + startHand(dealerIndex: int): void
+  + playHand(): void
+  + getPlayers(): List<Player>
+  + getPot(): int
+}
+class Deck {
+  - cards: List<Card>
+  + shuffle(): void
+  + draw(): Card
+  + reset(): void
+}
+class Card {
+  + rank: Rank
+  + suit: Suit
+}
+class PlayerAction {
+  + type: ActionType
+  + amount: int
+}
+class GameView {
+  + pot: int
+  + currentBet: int
+  + playerBet: int
+  + minimumRaise: int
+  + playerChips: int
+  + canRaise: boolean
+  + canAllIn: boolean
+  + communityCards: List<Card>
+  + holeCards: List<Card>
+  + opponentsRemaining: int
+  + actorDealerDistance: int
+  + humanRangeContext: HumanRangeContext
+  + amountToCall(): int
+}
+class PotLayer {
+  - amount: int
+  - eligible: List<Player>
+}
+enum HandRank { HIGH_CARD; ONE_PAIR; TWO_PAIR; THREE_OF_A_KIND; STRAIGHT; FLUSH; FULL_HOUSE; FOUR_OF_A_KIND; STRAIGHT_FLUSH; ROYAL_FLUSH }
+enum Rank { TWO; THREE; FOUR; FIVE; SIX; SEVEN; EIGHT; NINE; TEN; JACK; QUEEN; KING; ACE }
+enum Suit { CLUBS; DIAMONDS; HEARTS; SPADES }
+enum SeatRole { DEALER; SMALL_BLIND; BIG_BLIND }
+enum ActionType { FOLD; CHECK; CALL; RAISE; ALL_IN }
+class InvalidBetException
+class InsufficientChipsException
+
+Player <|-- HumanPlayer
+Player <|-- RandomBot
+Player <|-- CautiousBot
+Player <|-- SmartBot
+SmartBot <|-- CustomBot
+Bettable <|.. Player
+HandEvaluator <|.. HoldemHandEvaluator
+PokerGame "1" o-- "1" PlayerRegistry : tracks
+PlayerRegistry "1" o-- "0..8" Player : stores
+PokerGame "1" *-- "1" Deck : owns
+PokerGame "1" *-- "0..5" Card : community cards
+Deck "1" *-- "52" Card
+Player "1" *-- "2" Card : hole cards
+PokerGame "1" --> "0..3" Player : assigns roles
+PokerGame "1" --> "1" HandEvaluator : uses
+HandEvaluator ..> HandValue : returns
+HandValue --> HandRank
+Card --> Rank
+Card --> Suit
+Player ..> PlayerAction : chooses
+SmartBot ..> HandEvaluator : estimates equity
+SmartBot ..> GameView : pot odds and runouts
+SmartBot ..> HumanRangeContext : ranges human only
+HumanRangeContext "1" *-- "0..N" HandActionObservation
+HandActionObservation "1" o-- "0..5" Card : board snapshot
+SmartBot ..> BotStrategySettings : tunes strategy
+CustomBot ..> BotStrategySettings : custom values
+Player ..> InvalidBetException
+Player ..> InsufficientChipsException
+note right of SmartBot
+  GTO-inspired approximation:
+  Monte Carlo equity, pot odds,
+  position/action weighted human range,
+  blockers and mixed bluffs.
+  Random and Cautious bot hands remain random.
+end note
+@enduml

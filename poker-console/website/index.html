@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hold'em — Table Preview</title>
+  <link rel="stylesheet" href="style.css?v=rectangular-table">
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Hold'em home"><span class="brand-mark">♠</span> RIVER ROOM</a>
+      <div class="top-note"><span class="live-dot"></span> LOCAL PREVIEW <span class="divider">•</span> SIMULATED CHIPS ONLY</div>
+      <button class="quiet-button" id="new-hand-top" type="button">New hand <span>↻</span></button>
+    </header>
+
+    <section class="game-heading">
+      <div>
+        <p class="eyebrow">CIS 2103 · TEXAS HOLD'EM</p>
+        <h1>Table <span>No. 01</span></h1>
+      </div>
+      <div class="round-state"><span class="pulse"></span><div><b>PRE-FLOP</b><small id="hand-number">HAND 01</small></div></div>
+    </section>
+
+    <section class="table-wrap" aria-label="Poker table preview">
+      <div class="felt-shadow"></div>
+      <div class="table">
+        <div class="table-inner"></div>
+        <article class="seat seat-top" id="seat-bot"></article>
+        <article class="seat seat-left" id="seat-you"></article>
+        <article class="seat seat-right" id="seat-cautious"></article>
+        <div class="board">
+          <div class="pot-label">POT <b id="pot">0</b><span>chips</span></div>
+          <div class="community" id="community" aria-label="Community cards"></div>
+          <p class="board-caption">COMMUNITY CARDS</p>
+        </div>
+        <div class="table-logo"><span>♠</span> RIVER ROOM <i>•</i> HOLD'EM</div>
+      </div>
+      <div class="table-edge"></div>
+    </section>
+
+    <section class="bottom-panel">
+      <div class="your-hand">
+        <div class="section-label">YOUR HAND <span id="your-role">DEALER</span></div>
+        <div class="hand-cards" id="your-cards"></div>
+      </div>
+      <div class="action-area">
+        <div class="action-note"><span class="lock">⌑</span> Betting is coming in the next build stage</div>
+        <div class="actions">
+          <button class="action fold" disabled>Fold</button>
+          <button class="action check" disabled>Check</button>
+          <button class="action call" disabled>Call <small>20</small></button>
+          <button class="action raise" disabled>Raise <span>＋</span></button>
+        </div>
+      </div>
+      <button class="next-hand" id="new-hand-bottom" type="button">Deal another hand <span>→</span></button>
+    </section>
+    <footer><span>♧</span> For class demonstration only. No real money or prizes.</footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

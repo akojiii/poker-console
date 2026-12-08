@@ -1,0 +1,28 @@
+@startuml
+left to right direction
+actor Player
+actor "Table Host" as Host
+rectangle "Java Console Texas Hold'em" {
+  usecase "Join table" as Join
+  usecase "Configure table size" as Configure
+  usecase "Play hand" as Play
+  usecase "Choose betting action\n(fold, check, call, raise, all-in)" as Action
+  usecase "View cards, board, and pot" as View
+  usecase "See showdown and chip result" as Result
+  usecase "Search for a player" as Search
+  usecase "View chip standings" as Standings
+  usecase "Start next hand" as Next
+}
+Player --> Join
+Player --> Play
+Player --> View
+Player --> Result
+Player --> Next
+Host --> Configure
+Host --> Search
+Host --> Standings
+Play .> Action : <<include>>
+Play .> View : <<include>>
+Play .> Result : <<include>>
+Next .> Play : <<include>>
+@enduml
