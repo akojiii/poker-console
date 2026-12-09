@@ -18,10 +18,9 @@ public class PokerApplication {
             name = args[1].isBlank() ? "Player" : args[1].trim();
             startingChips = Math.max(100, Integer.parseInt(args[2]));
             botTypes = parseBotTypes(args[3]);
-            if (args.length >= 11) {
+            if (args.length >= 7) {
                 customBotSettings = new BotStrategySettings(Integer.parseInt(args[4]), Integer.parseInt(args[5]),
-                        Integer.parseInt(args[6]), Integer.parseInt(args[7]), Integer.parseInt(args[8]),
-                        Boolean.parseBoolean(args[9]), Boolean.parseBoolean(args[10]));
+                        Integer.parseInt(args[6]));
             }
         } else {
             System.out.print("Enter your player name: ");

@@ -289,11 +289,7 @@ public final class PokerGuiApplication {
         private void openCustomBotSettings() {
             JSpinner samples = new JSpinner(new SpinnerNumberModel(customBotSettings.equitySamples(), 40, 1200, 40));
             JSlider aggression = new JSlider(0, 100, customBotSettings.aggressionPercent());
-            JSlider bluff = new JSlider(0, 60, customBotSettings.bluffFrequencyPercent());
-            JSlider tightness = new JSlider(0, 100, customBotSettings.rangeTightnessPercent());
-            JSlider sensitivity = new JSlider(0, 100, customBotSettings.actionSensitivityPercent());
-            JCheckBox range = new JCheckBox("Estimate my possible hole cards", customBotSettings.playerRangeEnabled());
-            JCheckBox bluffing = new JCheckBox("Allow favorable bluffs", customBotSettings.bluffingEnabled());
+            JSlider riskTolerance = new JSlider(0, 100, customBotSettings.riskTolerancePercent());
             JPanel form = new JPanel();
             form.setBackground(new Color(31, 43, 56));
             form.setBorder(BorderFactory.createEmptyBorder(10, 14, 10, 14));
@@ -305,17 +301,13 @@ public final class PokerGuiApplication {
             form.add(intro);
             form.add(Box.createVerticalStrut(12));
             addSettingSlider(form, "Aggression", aggression);
-            addSettingSlider(form, "Bluff frequency", bluff);
-            addSettingSlider(form, "Starting range tightness", tightness);
-            addSettingSlider(form, "Sensitivity to my actions", sensitivity);
+            addSettingSlider(form, "Risk tolerance", riskTolerance);
             addSettingSpinner(form, "Equity samples · higher is steadier but slower", samples);
-            styleSettingCheck(range); styleSettingCheck(bluffing);
-            form.add(range); form.add(Box.createVerticalStrut(5)); form.add(bluffing);
             int result = JOptionPane.showConfirmDialog(this, form, "Custom Bot settings",
                     JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
             if (result == JOptionPane.OK_OPTION) {
                 customBotSettings = new BotStrategySettings((Integer) samples.getValue(), aggression.getValue(),
-                        bluff.getValue(), tightness.getValue(), sensitivity.getValue(), range.isSelected(), bluffing.isSelected());
+                        riskTolerance.getValue());
             }
         }
 
@@ -829,9 +821,7 @@ public final class PokerGuiApplication {
                     String botSetup = String.join(",", botTypes);
                     String[] setup = {"--gui-setup", playerName, Integer.toString(startingChips), botSetup,
                         Integer.toString(strategySettings.equitySamples()), Integer.toString(strategySettings.aggressionPercent()),
-                        Integer.toString(strategySettings.bluffFrequencyPercent()), Integer.toString(strategySettings.rangeTightnessPercent()),
-                        Integer.toString(strategySettings.actionSensitivityPercent()), Boolean.toString(strategySettings.playerRangeEnabled()),
-                        Boolean.toString(strategySettings.bluffingEnabled())};
+                        Integer.toString(strategySettings.riskTolerancePercent())};
                     try { PokerApplication.main(setup); }
                     catch (Throwable error) { receiveText("Game error: " + error.getMessage(), true); }
                     finally {

@@ -1,26 +1,21 @@
 package edu.usc.cis2103.poker;
 
-/** Adjustable strategy mix for Smart Bot and Custom Bot. Percentage fields use 0..100. */
-public record BotStrategySettings(int equitySamples, int aggressionPercent,
-                                  int bluffFrequencyPercent, int rangeTightnessPercent,
-                                  int actionSensitivityPercent, boolean playerRangeEnabled,
-                                  boolean bluffingEnabled) {
+/** Adjustable equity and decision settings for the Custom Bot. */
+public record BotStrategySettings(int equitySamples, int aggressionPercent, int riskTolerancePercent) {
     public BotStrategySettings {
         if (equitySamples < 40 || equitySamples > 1200) {
             throw new IllegalArgumentException("Equity samples must be from 40 to 1200.");
         }
         checkPercent(aggressionPercent, "Aggression");
-        checkPercent(bluffFrequencyPercent, "Bluff frequency");
-        checkPercent(rangeTightnessPercent, "Range tightness");
-        checkPercent(actionSensitivityPercent, "Action sensitivity");
+        checkPercent(riskTolerancePercent, "Risk tolerance");
     }
 
     public static BotStrategySettings standard() {
-        return new BotStrategySettings(160, 55, 14, 55, 70, true, true);
+        return new BotStrategySettings(160, 55, 50);
     }
 
     public static BotStrategySettings customDefault() {
-        return new BotStrategySettings(240, 55, 18, 60, 75, true, true);
+        return new BotStrategySettings(240, 55, 50);
     }
 
     private static void checkPercent(int value, String label) {

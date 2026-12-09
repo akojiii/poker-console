@@ -29,7 +29,6 @@ public final class PokerGame {
     private final Set<Player> allInPlayers = new LinkedHashSet<>();
     private final Set<Player> showdownHandsRevealed = new LinkedHashSet<>();
     private final Set<Player> raiseRights = new LinkedHashSet<>();
-    private final List<HandActionObservation> humanActions = new ArrayList<>();
     private volatile Consumer<String> boardRevealHandler;
     private List<Player> handPlayers = new ArrayList<>();
     private int baseSmallBlind = DEFAULT_SMALL_BLIND;
@@ -54,7 +53,6 @@ public final class PokerGame {
         communityCards.clear();
         roles.clear(); roundBets.clear(); totalBets.clear();
         foldedPlayers.clear(); allInPlayers.clear(); raiseRights.clear(); showdownHandsRevealed.clear(); handPlayers.clear();
-        humanActions.clear();
         boardRevealHandler = null;
         baseSmallBlind = currentSmallBlind = DEFAULT_SMALL_BLIND;
         baseBigBlind = currentBigBlind = DEFAULT_BIG_BLIND;
@@ -106,7 +104,6 @@ public final class PokerGame {
         currentSmallBlind = blindAtLevel(baseSmallBlind, blindLevel);
         currentBigBlind = blindAtLevel(baseBigBlind, blindLevel);
         handPlayers = new ArrayList<>();
-        humanActions.clear();
         int firstSeat = Math.floorMod(requestedDealerIndex, roster.size());
         for (int offset = 0; offset < roster.size(); offset++) {
             Player player = roster.get((firstSeat + offset) % roster.size());
@@ -339,9 +336,7 @@ public final class PokerGame {
                             && (allInIncrease < minimumRaise || raiseRights.contains(actor))));
                 GameView view = new GameView(pot, currentBet, roundBets.get(actor), minimumRaise,
                         actor.getChips(), canRaise, canAllIn, communityCards, actor.getHoleCards(),
-                        Math.max(1, activePlayers().size() - 1),
-                        Math.floorMod(actorIndex - dealerIndex, handPlayers.size()),
-                        humanRangeContextFor(actor));
+                        Math.max(1, activePlayers().size() - 1));
                 PlayerAction action = actor.chooseAction(view);
                 try {
                     applyAction(actor, action, pending);
@@ -369,9 +364,6 @@ public final class PokerGame {
     private void applyAction(Player player, PlayerAction action, Set<Player> pending)
             throws InvalidBetException, InsufficientChipsException {
         int amountToCall = Math.max(0, currentBet - roundBets.get(player));
-        int potBefore = pot;
-        int currentBetBefore = currentBet;
-        int chipsBefore = player.getChips();
         switch (action.type()) {
             case FOLD -> {
                 foldedPlayers.add(player);
@@ -398,22 +390,6 @@ public final class PokerGame {
             case RAISE -> raise(player, action.amount(), pending);
             case ALL_IN -> goAllIn(player, pending);
         }
-        if (player instanceof HumanPlayer) {
-            humanActions.add(new HandActionObservation(action.type(), chipsBefore - player.getChips(),
-                    potBefore, currentBetBefore, amountToCall, currentBet,
-                    allInPlayers.contains(player), communityCards));
-        }
-    }
-
-    private HumanRangeContext humanRangeContextFor(Player actor) {
-        for (int index = 0; index < handPlayers.size(); index++) {
-            Player player = handPlayers.get(index);
-            if (player instanceof HumanPlayer && player != actor && !foldedPlayers.contains(player)) {
-                return new HumanRangeContext(Math.floorMod(index - dealerIndex, handPlayers.size()),
-                        handPlayers.size(), humanActions);
-            }
-        }
-        return null;
     }
 
     private void raise(Player player, int raiseBy, Set<Player> pending)

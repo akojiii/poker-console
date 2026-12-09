@@ -6,7 +6,7 @@ A Java console Texas Hold'em project for CIS 2103 using simulated chips only.
 
 1. Choose **File → Open Project** and select this `poker-console` folder.
 2. Run `edu.usc.cis2103.poker.PokerGuiApplication` for the graphical table and pregame setup.
-3. The setup starts with four seats (you plus Random, Cautious, and Smart bots). Edit your name and starting stack, add or remove bots, then start the hand. At least one bot is required; up to seven bots are supported. Use **Strategy settings** to tune Smart and Custom bots.
+3. The setup starts with four seats (you plus Random, Cautious, and Smart bots). Edit your name and starting stack, add or remove bots, then start the hand. At least one bot is required; up to seven bots are supported. Use **Strategy settings** to tune Custom Bot.
 
 To run the console version instead, run `edu.usc.cis2103.poker.PokerApplication`. Its blank seat-count answer defaults to four seats.
 
@@ -19,9 +19,9 @@ Open a terminal in the `website` folder and run `node server.js`, then visit `ht
 ## Console game features
 
 - Abstract `Player` with `HumanPlayer`, `RandomBot`, `CautiousBot`, and `SmartBot` subclasses.
-- The Smart Bot estimates equity with Monte Carlo hand runouts and pot odds. It builds a weighted, position-aware range for the human player's possible cards, then updates those weights after each observed human action using the action, bet size, board, and all-in status. Other bots' cards remain random. The bot also mixes in some bluffs based on its position, board, draws, and blockers.
-- **Custom Bot** uses the same decision model, with adjustable equity samples, aggression, bluff frequency, starting-range tightness, action sensitivity, human-range tracking, and bluffing. These settings also tune Smart Bot.
-- This is a GTO-inspired classroom model, not a solver. Real GTO output depends on exact game trees, ranges, bet sizes, and equilibrium calculations; this app uses simplified hand-quality and action-likelihood estimates.
+- The Smart Bot estimates equity with Monte Carlo hand runouts against randomly sampled opponent cards, then compares its equity with the pot odds to choose whether to check, call, raise, go all-in, or fold.
+- **Custom Bot** uses the same first-iteration decision model, with adjustable equity samples, aggression, and risk tolerance. These settings apply only to Custom Bot.
+- This is a simplified classroom strategy, not a GTO solver. It samples unseen opponent cards, estimates equity with Monte Carlo runouts, and compares equity with pot odds; it does not infer opponents' ranges or use bluff logic.
 - Rotating dealer, small blind, and big blind roles are represented separately from player types.
 - A Singleton `PokerGame` owns the deck and tracks players and table cards.
 - `Bettable`, a generic `PlayerRegistry<T>`, and checked bet exceptions are in place.

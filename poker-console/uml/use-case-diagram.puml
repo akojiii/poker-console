@@ -1,28 +1,47 @@
 @startuml
+title Texas Hold'em — Use Case Diagram
 left to right direction
 actor Player
 actor "Table Host" as Host
-rectangle "Java Console Texas Hold'em" {
-  usecase "Join table" as Join
-  usecase "Configure table size" as Configure
-  usecase "Play hand" as Play
-  usecase "Choose betting action\n(fold, check, call, raise, all-in)" as Action
-  usecase "View cards, board, and pot" as View
-  usecase "See showdown and chip result" as Result
-  usecase "Search for a player" as Search
-  usecase "View chip standings" as Standings
-  usecase "Start next hand" as Next
+actor "Bot Opponents" as Bots
+rectangle "Texas Hold'em Poker Application" {
+  usecase "Configure player name\nand starting chips" as ConfigurePlayer
+  usecase "Add or remove bots" as ManageBots
+  usecase "Tune Custom Bot strategy" as BotStrategy
+  usecase "Set small and big blinds" as SetBlinds
+  usecase "Configure dynamic blind levels" as DynamicBlinds
+  usecase "Start a hand" as StartHand
+  usecase "Play betting round" as Betting
+  usecase "Choose action\n(fold, check, call, raise, all-in)" as Action
+  usecase "View cards, stacks, pot,\nand player actions" as ViewTable
+  usecase "Reveal flop, turn, and river" as RevealBoard
+  usecase "View hand odds and showdown" as Showdown
+  usecase "Award pot and odd chips" as AwardPot
+  usecase "Search players and view stacks" as Search
+  usecase "Start next hand" as NextHand
+  usecase "Exit game" as Exit
 }
-Player --> Join
-Player --> Play
-Player --> View
-Player --> Result
-Player --> Next
-Host --> Configure
-Host --> Search
-Host --> Standings
-Play .> Action : <<include>>
-Play .> View : <<include>>
-Play .> Result : <<include>>
-Next .> Play : <<include>>
+Host --> ConfigurePlayer
+Host --> ManageBots
+Host --> BotStrategy
+Host --> SetBlinds
+Host --> DynamicBlinds
+Player --> StartHand
+Player --> Betting
+Player --> ViewTable
+Player --> RevealBoard
+Player --> Showdown
+Player --> Search
+Player --> NextHand
+Player --> Exit
+Bots --> Betting
+StartHand .> Betting : <<include>>
+Betting .> Action : <<include>>
+Betting .> ViewTable : <<include>>
+Betting .> RevealBoard : <<include>>
+Betting .> Showdown : <<extend>>
+Showdown .> AwardPot : <<include>>
+NextHand .> StartHand : <<include>>
+DynamicBlinds .> SetBlinds : <<extend>>
+BotStrategy .> ManageBots : <<extend>>
 @enduml
