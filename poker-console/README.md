@@ -12,10 +12,6 @@ To run the console version instead, run `edu.usc.cis2103.poker.PokerApplication`
 
 The project targets Java 17 or later. The local computer has Java 24, so it can compile the starter directly with `javac` even if Maven is not installed.
 
-## Website preview
-
-Open a terminal in the `website` folder and run `node server.js`, then visit `http://127.0.0.1:8765`. This is a local visual preview; it is not uploaded to the university server. The web page currently deals preview hands in the browser, while betting and the Java game connection are future stages.
-
 ## Console game features
 
 - Abstract `Player` with `HumanPlayer`, `RandomBot`, `CautiousBot`, `SmartBot`, and `CustomBot` player types.
@@ -37,4 +33,5 @@ Open a terminal in the `website` folder and run `node server.js`, then visit `ht
 
 In NetBeans, right-click `PokerGameChecks.java` under **Test Packages** and choose **Run File**. The dependency-free checks cover the deck, all hand categories, side pots, all-in rules, chip conservation, tied pots, odd-chip order, heads-up roles, and eight-seat setup.
 
-The website in `website/` is an optional visual preview and is not connected to the Java classes. The UML source drafts are in `uml/`; export them to PNG/PDF for submission.
+The UML source drafts are in `uml/`; export them to PNG/PDF for submission.
+
