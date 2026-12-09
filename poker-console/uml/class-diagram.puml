@@ -183,11 +183,51 @@ package "Poker Engine" {
   class InsufficientChipsException
 }
 
-enum ActionType { FOLD; CHECK; CALL; RAISE; ALL_IN }
-enum HandRank { HIGH_CARD; ONE_PAIR; TWO_PAIR; THREE_OF_A_KIND; STRAIGHT; FLUSH; FULL_HOUSE; FOUR_OF_A_KIND; STRAIGHT_FLUSH; ROYAL_FLUSH }
-enum Rank { TWO; THREE; FOUR; FIVE; SIX; SEVEN; EIGHT; NINE; TEN; JACK; QUEEN; KING; ACE }
-enum Suit { CLUBS; DIAMONDS; HEARTS; SPADES }
-enum SeatRole { DEALER; SMALL_BLIND; BIG_BLIND }
+enum ActionType {
+  FOLD
+  CHECK
+  CALL
+  RAISE
+  ALL_IN
+}
+enum HandRank {
+  HIGH_CARD
+  ONE_PAIR
+  TWO_PAIR
+  THREE_OF_A_KIND
+  STRAIGHT
+  FLUSH
+  FULL_HOUSE
+  FOUR_OF_A_KIND
+  STRAIGHT_FLUSH
+  ROYAL_FLUSH
+}
+enum Rank {
+  TWO
+  THREE
+  FOUR
+  FIVE
+  SIX
+  SEVEN
+  EIGHT
+  NINE
+  TEN
+  JACK
+  QUEEN
+  KING
+  ACE
+}
+enum Suit {
+  CLUBS
+  DIAMONDS
+  HEARTS
+  SPADES
+}
+enum SeatRole {
+  DEALER
+  SMALL_BLIND
+  BIG_BLIND
+}
 
 Player <|-- HumanPlayer
 Player <|-- RandomBot
@@ -239,3 +279,4 @@ note right of SmartBot
   No opponent range inference or bluff logic.
 end note
 @enduml
+
