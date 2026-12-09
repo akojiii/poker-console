@@ -2,7 +2,7 @@ package edu.usc.cis2103.poker;
 
 import java.util.Scanner;
 
-public class HumanPlayer extends Player {
+public class HumanPlayer extends Player implements TurnAnnouncer {
     private final Scanner input;
 
     public HumanPlayer(String id, String name, int chips, Scanner input) {

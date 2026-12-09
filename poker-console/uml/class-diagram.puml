@@ -7,6 +7,8 @@ hide empty members
 package "Application" {
   class PokerApplication {
     + main(args: String[]): void
+    - showMainMenu(input: Scanner): boolean
+    - printInstructions(): void
     - readTableSize(input: Scanner): int
     - parseBotTypes(text: String): List<String>
     - searchPlayer(input: Scanner, game: PokerGame): void
@@ -81,6 +83,11 @@ package "Game Domain" {
   }
   interface Bettable {
     + placeBet(amount: int): void throws InvalidBetException, InsufficientChipsException
+    + getChips(): int
+  }
+  interface TurnAnnouncer {
+    + getName(): String
+    + announceTurn(): void
   }
   class BotStrategySettings {
     + equitySamples: int
@@ -151,7 +158,6 @@ package "Poker Engine" {
     + startHand(dealerIndex: int): void
     + playHand(): void
     - settleShowdown(): void
-    - distributePot(): void
   }
   class Deck {
     - cards: List<Card>
@@ -235,6 +241,8 @@ Player <|-- CautiousBot
 Player <|-- SmartBot
 SmartBot <|-- CustomBot
 Bettable <|.. Player
+TurnAnnouncer <|.. HumanPlayer
+TurnAnnouncer <|.. RandomBot
 HandEvaluator <|.. HoldemHandEvaluator
 
 PokerGame "1" *-- "1" PlayerRegistry : tracks
@@ -270,6 +278,11 @@ TableCanvas ..> ChipGroup
 TableCanvas ..> CardFace
 PokerTableFrame ..> GameOutputBridge : captures game output
 PokerApplication ..> PokerGame
+PokerGame ..> TurnAnnouncer : announces selected turns
+note right of TurnAnnouncer
+  announceTurn is a Java default method.
+  It prints a short turn message.
+end note
 PokerGuiApplication ..> PokerApplication : starts configured game
 
 note right of PokerGame
@@ -283,4 +296,3 @@ note right of SmartBot
   No opponent range inference or bluff logic.
 end note
 @enduml
-

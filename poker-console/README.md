@@ -18,7 +18,9 @@ Open a terminal in the `website` folder and run `node server.js`, then visit `ht
 
 ## Console game features
 
-- Abstract `Player` with `HumanPlayer`, `RandomBot`, `CautiousBot`, and `SmartBot` subclasses.
+- Abstract `Player` with `HumanPlayer`, `RandomBot`, `CautiousBot`, `SmartBot`, and `CustomBot` player types.
+- `Bettable` defines both `placeBet` and `getChips`. `TurnAnnouncer` provides a default turn message; `HumanPlayer` and `RandomBot` implement it, while `CautiousBot` uses only the betting interface.
+- The console application opens with a menu to start, read instructions, or exit.
 - The Smart Bot estimates equity with Monte Carlo hand runouts against randomly sampled opponent cards, then compares its equity with the pot odds to choose whether to check, call, raise, go all-in, or fold.
 - **Custom Bot** uses the same first-iteration decision model, with adjustable equity samples, aggression, and risk tolerance. These settings apply only to Custom Bot.
 - This is a simplified classroom strategy, not a GTO solver. It samples unseen opponent cards, estimates equity with Monte Carlo runouts, and compares equity with pot odds; it does not infer opponents' ranges or use bluff logic.

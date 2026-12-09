@@ -5,6 +5,8 @@ actor Player
 actor "Table Host" as Host
 actor "Bot Opponents" as Bots
 rectangle "Texas Hold'em Poker Application" {
+  usecase "Open console main menu" as MainMenu
+  usecase "View how-to-play instructions" as Instructions
   usecase "Configure player name\nand starting chips" as ConfigurePlayer
   usecase "Add or remove bots" as ManageBots
   usecase "Tune Custom Bot strategy" as BotStrategy
@@ -21,6 +23,10 @@ rectangle "Texas Hold'em Poker Application" {
   usecase "Start next hand" as NextHand
   usecase "Exit game" as Exit
 }
+Player --> MainMenu
+MainMenu .> Instructions : <<extend>>
+MainMenu .> StartHand : <<extend>>
+MainMenu .> Exit : <<extend>>
 Host --> ConfigurePlayer
 Host --> ManageBots
 Host --> BotStrategy

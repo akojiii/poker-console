@@ -323,6 +323,7 @@ public final class PokerGame {
             Player actor = handPlayers.get(actorIndex);
             nextIndex = (actorIndex + 1) % handPlayers.size();
             printTable(actor);
+            if (actor instanceof TurnAnnouncer announcer) announcer.announceTurn();
 
             boolean accepted = false;
             while (!accepted) {

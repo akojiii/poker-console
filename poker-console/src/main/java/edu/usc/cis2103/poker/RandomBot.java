@@ -2,7 +2,7 @@ package edu.usc.cis2103.poker;
 
 import java.util.concurrent.ThreadLocalRandom;
 
-public class RandomBot extends Player {
+public class RandomBot extends Player implements TurnAnnouncer {
     public RandomBot(String id, String name, int chips) { super(id, name, chips); }
 
     @Override

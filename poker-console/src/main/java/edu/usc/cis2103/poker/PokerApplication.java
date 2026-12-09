@@ -23,6 +23,7 @@ public class PokerApplication {
                         Integer.parseInt(args[6]));
             }
         } else {
+            if (!showMainMenu(input)) return;
             System.out.print("Enter your player name: ");
             if (!input.hasNextLine()) return;
             name = input.nextLine().trim();
@@ -84,6 +85,29 @@ public class PokerApplication {
             if (!playNextHand) break;
         }
         System.out.println("\nThanks for playing. Chips have no real-world value.");
+    }
+
+    private static boolean showMainMenu(Scanner input) {
+        while (true) {
+            System.out.println("\n=== TEXAS HOLD'EM ===");
+            System.out.println("1. Start game");
+            System.out.println("2. How to play");
+            System.out.println("3. Exit");
+            System.out.print("Choose an option: ");
+            if (!input.hasNextLine()) return false;
+            switch (input.nextLine().trim()) {
+                case "1" -> { return true; }
+                case "2" -> printInstructions();
+                case "3" -> { return false; }
+                default -> System.out.println("Enter 1, 2, or 3.");
+            }
+        }
+    }
+
+    private static void printInstructions() {
+        System.out.println("\nPlay Texas Hold'em with simulated chips only.");
+        System.out.println("Choose fold, check, call, raise, or all-in when prompted.");
+        System.out.println("The best five-card hand wins the pot at showdown.");
     }
 
     private static int readTableSize(Scanner input) {

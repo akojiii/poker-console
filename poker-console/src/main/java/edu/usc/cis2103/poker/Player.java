@@ -20,6 +20,7 @@ public abstract class Player implements Bettable {
 
     public String getId() { return id; }
     public String getName() { return name; }
+    @Override
     public int getChips() { return chips; }
     public List<Card> getHoleCards() { return List.copyOf(holeCards); }
     public void receiveChips(int amount) {
