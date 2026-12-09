@@ -13,15 +13,10 @@ public class PokerApplication {
         String name;
         int startingChips = 500;
         List<String> botTypes;
-        BotStrategySettings customBotSettings = BotStrategySettings.customDefault();
         if (args.length >= 4 && "--gui-setup".equals(args[0])) {
             name = args[1].isBlank() ? "Player" : args[1].trim();
             startingChips = Math.max(100, Integer.parseInt(args[2]));
             botTypes = parseBotTypes(args[3]);
-            if (args.length >= 7) {
-                customBotSettings = new BotStrategySettings(Integer.parseInt(args[4]), Integer.parseInt(args[5]),
-                        Integer.parseInt(args[6]));
-            }
         } else {
             if (!showMainMenu(input)) return;
             System.out.print("Enter your player name: ");
@@ -38,8 +33,6 @@ public class PokerApplication {
             String botName = uniqueBotName(game, type);
             Player bot = switch (type) {
                 case "Cautious Bot" -> new CautiousBot(id, botName, startingChips);
-                case "Smart Bot" -> new SmartBot(id, botName, startingChips, BotStrategySettings.standard());
-                case "Custom Bot" -> new CustomBot(id, botName, startingChips, customBotSettings);
                 default -> new RandomBot(id, botName, startingChips);
             };
             game.addPlayer(bot);
@@ -129,7 +122,7 @@ public class PokerApplication {
     private static List<String> parseBotTypes(String text) {
         List<String> bots = new ArrayList<>();
         for (String type : text.split(",")) {
-            if (type.equals("Random Bot") || type.equals("Cautious Bot") || type.equals("Smart Bot") || type.equals("Custom Bot")) {
+            if (type.equals("Random Bot") || type.equals("Cautious Bot")) {
                 bots.add(type);
             }
         }
@@ -141,7 +134,7 @@ public class PokerApplication {
         if (seats == 2) return List.of("Cautious Bot");
         bots.add("Random Bot");
         bots.add("Cautious Bot");
-        if (seats >= 4) bots.add("Smart Bot");
+        if (seats >= 4) bots.add("Random Bot");
         while (bots.size() < seats - 1) bots.add("Random Bot");
         return bots;
     }

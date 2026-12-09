@@ -27,13 +27,10 @@ package "Application" {
     - handsPerBlindLevel: JSpinner
     - blindIncreasePercent: JSpinner
     - botModel: DefaultListModel<String>
-    - customBotSettings: BotStrategySettings
-    - openCustomBotSettings(): void
     - startGame(): void
   }
   class PokerTableFrame {
     - gameThread: Thread
-    - strategySettings: BotStrategySettings
     - startGame(): void
     - receiveText(text: String, animate: boolean): void
     - awaitBoardReveal(street: String): void
@@ -72,15 +69,6 @@ package "Game Domain" {
   class CautiousBot {
     + chooseAction(view: GameView): PlayerAction
   }
-  class SmartBot {
-    - settings: BotStrategySettings
-    - EVALUATOR: HandEvaluator
-    + chooseAction(view: GameView): PlayerAction
-    - estimateEquity(view: GameView): double
-  }
-  class CustomBot {
-    + CustomBot(id: String, name: String, chips: int, settings: BotStrategySettings)
-  }
   interface Bettable {
     + placeBet(amount: int): void throws InvalidBetException, InsufficientChipsException
     + getChips(): int
@@ -88,13 +76,6 @@ package "Game Domain" {
   interface TurnAnnouncer {
     + getName(): String
     + announceTurn(): void
-  }
-  class BotStrategySettings {
-    + equitySamples: int
-    + aggressionPercent: int
-    + riskTolerancePercent: int
-    + standard(): BotStrategySettings
-    + customDefault(): BotStrategySettings
   }
   class GameView {
     + pot: int
@@ -238,8 +219,6 @@ enum SeatRole {
 Player <|-- HumanPlayer
 Player <|-- RandomBot
 Player <|-- CautiousBot
-Player <|-- SmartBot
-SmartBot <|-- CustomBot
 Bettable <|.. Player
 TurnAnnouncer <|.. HumanPlayer
 TurnAnnouncer <|.. RandomBot
@@ -265,12 +244,8 @@ Card --> Rank
 Card --> Suit
 PlayerAction --> ActionType
 HandValue --> HandRank
-SmartBot ..> HandEvaluator : Monte Carlo equity
-SmartBot ..> BotStrategySettings : strategy parameters
-CustomBot ..> BotStrategySettings : custom values
 PokerGuiApplication *-- PregameFrame
 PokerGuiApplication ..> PokerTableFrame : starts
-PregameFrame ..> BotStrategySettings : configures
 PokerTableFrame *-- TableCanvas
 PokerTableFrame *-- "0..8" Seat
 TableCanvas ..> FlyingChip : animates
@@ -289,10 +264,4 @@ note right of PokerGame
   Singleton manager for the table state.
 end note
 
-note right of SmartBot
-  Restored first-iteration model:
-  random opponent cards, Monte Carlo equity,
-  pot odds, aggression, risk tolerance.
-  No opponent range inference or bluff logic.
-end note
 @enduml

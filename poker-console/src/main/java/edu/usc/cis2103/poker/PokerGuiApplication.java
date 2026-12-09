@@ -88,10 +88,8 @@ public final class PokerGuiApplication {
         private JLabel simulatedSummary;
         private final DefaultListModel<String> botModel = new DefaultListModel<>();
         private final JList<String> botList = new JList<>(botModel);
-        private final JComboBox<String> botPicker = new JComboBox<>(new String[]{"Random Bot", "Cautious Bot", "Smart Bot", "Custom Bot"});
+        private final JComboBox<String> botPicker = new JComboBox<>(new String[]{"Random Bot", "Cautious Bot"});
         private final JLabel seatCount = new JLabel();
-        private BotStrategySettings customBotSettings = BotStrategySettings.customDefault();
-        private JButton customSettingsButton;
 
         PregameFrame() {
             super("Texas Hold’em | Table Setup");
@@ -139,7 +137,6 @@ public final class PokerGuiApplication {
 
             botModel.addElement("Random Bot");
             botModel.addElement("Cautious Bot");
-            botModel.addElement("Smart Bot");
             updateSeatCount();
         }
 
@@ -236,7 +233,6 @@ public final class PokerGuiApplication {
                 }
                 botModel.addElement((String) botPicker.getSelectedItem());
                 updateSeatCount();
-                updateCustomSettingsVisibility();
             });
             editRow.add(add, BorderLayout.EAST);
             panel.add(editRow);
@@ -257,90 +253,13 @@ public final class PokerGuiApplication {
                 }
                 botModel.remove(selected);
                 updateSeatCount();
-                updateCustomSettingsVisibility();
             });
             JPanel bottomActions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
             bottomActions.setOpaque(false);
-            customSettingsButton = smallButton("Custom bot settings");
-            PokerTableFrame.styleButton(customSettingsButton, new Color(65, 83, 98), Color.WHITE);
-            customSettingsButton.addActionListener(event -> openCustomBotSettings());
-            botPicker.addActionListener(event -> updateCustomSettingsVisibility());
-            bottomActions.add(customSettingsButton);
             bottomActions.add(remove);
             bottom.add(bottomActions, BorderLayout.EAST);
             panel.add(bottom);
-            updateCustomSettingsVisibility();
             return panel;
-        }
-
-        private void updateCustomSettingsVisibility() {
-            if (customSettingsButton == null) return;
-            boolean present = false;
-            for (int index = 0; index < botModel.size(); index++) {
-                if ("Custom Bot".equals(botModel.get(index))) { present = true; break; }
-            }
-            boolean selected = "Custom Bot".equals(botPicker.getSelectedItem());
-            customSettingsButton.setVisible(true);
-            customSettingsButton.setEnabled(present || selected);
-            customSettingsButton.setToolTipText(present || selected ? "Tune Custom Bot only."
-                    : "Select Custom Bot to edit its settings.");
-        }
-
-        private void openCustomBotSettings() {
-            JSpinner samples = new JSpinner(new SpinnerNumberModel(customBotSettings.equitySamples(), 40, 1200, 40));
-            JSlider aggression = new JSlider(0, 100, customBotSettings.aggressionPercent());
-            JSlider riskTolerance = new JSlider(0, 100, customBotSettings.riskTolerancePercent());
-            JPanel form = new JPanel();
-            form.setBackground(new Color(31, 43, 56));
-            form.setBorder(BorderFactory.createEmptyBorder(10, 14, 10, 14));
-            form.setLayout(new BoxLayout(form, BoxLayout.Y_AXIS));
-            JLabel intro = new JLabel("These settings affect Custom Bot only. Smart Bot keeps its default strategy.");
-            intro.setForeground(new Color(191, 202, 211));
-            intro.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-            intro.setAlignmentX(LEFT_ALIGNMENT);
-            form.add(intro);
-            form.add(Box.createVerticalStrut(12));
-            addSettingSlider(form, "Aggression", aggression);
-            addSettingSlider(form, "Risk tolerance", riskTolerance);
-            addSettingSpinner(form, "Equity samples · higher is steadier but slower", samples);
-            int result = JOptionPane.showConfirmDialog(this, form, "Custom Bot settings",
-                    JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
-            if (result == JOptionPane.OK_OPTION) {
-                customBotSettings = new BotStrategySettings((Integer) samples.getValue(), aggression.getValue(),
-                        riskTolerance.getValue());
-            }
-        }
-
-        private void addSettingSlider(JPanel parent, String caption, JSlider slider) {
-            JPanel row = new JPanel(new BorderLayout(8, 0));
-            row.setOpaque(false);
-            row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
-            JLabel label = new JLabel(caption);
-            label.setForeground(Color.WHITE);
-            label.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-            JLabel value = new JLabel(slider.getValue() + "%");
-            value.setForeground(new Color(236, 190, 104));
-            value.setPreferredSize(new Dimension(42, 22));
-            value.setHorizontalAlignment(SwingConstants.RIGHT);
-            slider.setMajorTickSpacing(slider.getMaximum() <= 60 ? 10 : 20);
-            slider.setPaintTicks(true);
-            slider.setOpaque(false);
-            slider.addChangeListener(event -> value.setText(slider.getValue() + "%"));
-            makeTrackClickable(slider);
-            row.add(label, BorderLayout.WEST); row.add(slider, BorderLayout.CENTER); row.add(value, BorderLayout.EAST);
-            parent.add(row); parent.add(Box.createVerticalStrut(5));
-        }
-
-        private void addSettingSpinner(JPanel parent, String caption, JSpinner spinner) {
-            JPanel row = new JPanel(new BorderLayout(8, 0));
-            row.setOpaque(false);
-            row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
-            JLabel label = new JLabel(caption);
-            label.setForeground(Color.WHITE);
-            label.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-            spinner.setPreferredSize(new Dimension(110, 28));
-            row.add(label, BorderLayout.WEST); row.add(spinner, BorderLayout.EAST);
-            parent.add(row); parent.add(Box.createVerticalStrut(5));
         }
 
         private void styleSettingCheck(JCheckBox check) {
@@ -441,7 +360,7 @@ public final class PokerGuiApplication {
             List<String> bots = new ArrayList<>();
             for (int index = 0; index < botModel.size(); index++) bots.add(botModel.get(index));
             dispose();
-            new PokerTableFrame(name, bots, (Integer) startingChips.getValue(), customBotSettings,
+            new PokerTableFrame(name, bots, (Integer) startingChips.getValue(),
                     small, big, dynamicBlindLevels.isSelected(), (Integer) handsPerBlindLevel.getValue(),
                     (Integer) blindIncreasePercent.getValue()).startGame();
         }
@@ -464,7 +383,6 @@ public final class PokerGuiApplication {
 
         private final String playerName;
         private final int startingChips;
-        private final BotStrategySettings strategySettings;
         private final int startingSmallBlind;
         private final int startingBigBlind;
         private final boolean dynamicBlinds;
@@ -528,14 +446,13 @@ public final class PokerGuiApplication {
         private Timer chipAnimationTimer;
         private volatile CountDownLatch boardRevealGate;
 
-        PokerTableFrame(String playerName, List<String> botTypes, int startingChips, BotStrategySettings strategySettings,
+        PokerTableFrame(String playerName, List<String> botTypes, int startingChips,
                         int startingSmallBlind, int startingBigBlind, boolean dynamicBlinds,
                         int handsPerBlindLevel, int blindIncreasePercent) {
             super("Texas Hold’em | Poker Table");
             this.playerName = playerName;
             this.botTypes = List.copyOf(botTypes);
             this.startingChips = startingChips;
-            this.strategySettings = strategySettings;
             this.startingSmallBlind = startingSmallBlind;
             this.startingBigBlind = startingBigBlind;
             this.dynamicBlinds = dynamicBlinds;
@@ -819,9 +736,7 @@ public final class PokerGuiApplication {
                 PokerGame.getInstance().setBoardRevealHandler(this::awaitBoardReveal);
                 Thread gameThread = new Thread(() -> {
                     String botSetup = String.join(",", botTypes);
-                    String[] setup = {"--gui-setup", playerName, Integer.toString(startingChips), botSetup,
-                        Integer.toString(strategySettings.equitySamples()), Integer.toString(strategySettings.aggressionPercent()),
-                        Integer.toString(strategySettings.riskTolerancePercent())};
+                    String[] setup = {"--gui-setup", playerName, Integer.toString(startingChips), botSetup};
                     try { PokerApplication.main(setup); }
                     catch (Throwable error) { receiveText("Game error: " + error.getMessage(), true); }
                     finally {
