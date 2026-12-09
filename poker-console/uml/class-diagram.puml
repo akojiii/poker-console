@@ -16,7 +16,7 @@ abstract class Player {
   + getName(): String
   + getChips(): int
   + placeBet(amount: int): void
-  + chooseAction(view: GameView): PlayerAction
+  + {abstract} chooseAction(view: GameView): PlayerAction
 }
 
 class HumanPlayer {
@@ -147,7 +147,7 @@ PokerApplication ..> PokerGame
 PokerGame "1" *-- "1" PlayerRegistry : manages
 PlayerRegistry "1" o-- "0..8" Player : stores
 PokerGame "1" *-- "1" Deck : owns
-Deck "1" *-- "52" Card : contains
+Deck "1" o-- "0..52" Card : remaining cards
 PokerGame "1" *-- "0..5" Card : community cards
 Player "1" *-- "0..2" Card : hole cards
 PokerGame ..> HandEvaluator : uses
