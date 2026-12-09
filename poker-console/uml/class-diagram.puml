@@ -1,174 +1,110 @@
 @startuml
-title Texas Hold'em — Class Diagram
+title Texas Hold'em — Core Class Diagram
 skinparam classAttributeIconSize 0
-skinparam packageStyle rectangle
 hide empty members
 
-package "Application" {
-  class PokerApplication {
-    + main(args: String[]): void
-    - showMainMenu(input: Scanner): boolean
-    - printInstructions(): void
-    - readTableSize(input: Scanner): int
-    - parseBotTypes(text: String): List<String>
-    - searchPlayer(input: Scanner, game: PokerGame): void
-  }
-  class PokerGuiApplication {
-    - PokerGuiApplication()
-    + main(args: String[]): void
-    - configureAndStart(): void
-  }
-  class PregameFrame {
-    - playerName: JTextField
-    - startingChips: JSpinner
-    - smallBlind: JSpinner
-    - bigBlind: JSpinner
-    - dynamicBlindLevels: JCheckBox
-    - handsPerBlindLevel: JSpinner
-    - blindIncreasePercent: JSpinner
-    - botModel: DefaultListModel<String>
-    - startGame(): void
-  }
-  class PokerTableFrame {
-    - gameThread: Thread
-    - startGame(): void
-    - receiveText(text: String, animate: boolean): void
-    - awaitBoardReveal(street: String): void
-  }
-  class TableCanvas
-  class Seat
-  class FlyingChip
-  class ChipGroup
-  class CardFace
-  class GameOutputBridge
+class PokerApplication {
+  + main(args: String[]): void
+  - showMainMenu(input: Scanner): boolean
 }
 
-package "Game Domain" {
-  abstract class Player {
-    # id: String
-    # name: String
-    # chips: int
-    # holeCards: List<Card>
-    + getId(): String
-    + getName(): String
-    + getChips(): int
-    + getHoleCards(): List<Card>
-    + receiveChips(amount: int): void
-    + clearHand(): void
-    + receiveCard(card: Card): void
-    + placeBet(amount: int): void throws InvalidBetException, InsufficientChipsException
-    + {abstract} chooseAction(view: GameView): PlayerAction
-  }
-  class HumanPlayer {
-    - input: Scanner
-    + chooseAction(view: GameView): PlayerAction
-  }
-  class RandomBot {
-    + chooseAction(view: GameView): PlayerAction
-  }
-  class CautiousBot {
-    + chooseAction(view: GameView): PlayerAction
-  }
-  interface Bettable {
-    + placeBet(amount: int): void throws InvalidBetException, InsufficientChipsException
-    + getChips(): int
-  }
-  interface TurnAnnouncer {
-    + getName(): String
-    + announceTurn(): void
-  }
-  class GameView {
-    + pot: int
-    + currentBet: int
-    + playerBet: int
-    + minimumRaise: int
-    + playerChips: int
-    + canRaise: boolean
-    + canAllIn: boolean
-    + communityCards: List<Card>
-    + holeCards: List<Card>
-    + opponentsRemaining: int
-    + amountToCall(): int
-  }
-  class PlayerAction {
-    + type: ActionType
-    + amount: int
-    + of(type: ActionType): PlayerAction
-  }
-  class PlayerRegistry<T extends Player> {
-    - players: List<T>
-    + add(player: T): void
-    + findByName(name: String): Optional<T>
-    + getAll(): List<T>
-  }
+abstract class Player {
+  # id: String
+  # name: String
+  # chips: int
+  # holeCards: List<Card>
+  + getName(): String
+  + getChips(): int
+  + placeBet(amount: int): void
+  + chooseAction(view: GameView): PlayerAction
 }
 
-package "Poker Engine" {
-  class PokerGame {
-    - INSTANCE: PokerGame
-    - playerRegistry: PlayerRegistry<Player>
-    - deck: Deck
-    - handEvaluator: HandEvaluator
-    - communityCards: List<Card>
-    - roles: Map<SeatRole, Player>
-    - roundBets: Map<Player, Integer>
-    - totalBets: Map<Player, Integer>
-    - foldedPlayers: Set<Player>
-    - allInPlayers: Set<Player>
-    - showdownHandsRevealed: Set<Player>
-    - raiseRights: Set<Player>
-    - boardRevealHandler: Consumer<String>
-    - baseSmallBlind: int
-    - baseBigBlind: int
-    - currentSmallBlind: int
-    - currentBigBlind: int
-    - dynamicBlindsEnabled: boolean
-    - handsPerBlindLevel: int
-    - blindIncreasePercent: int
-    - handsPlayed: int
-    - pot: int
-    - currentBet: int
-    - minimumRaise: int
-    - dealerIndex: int
-    - PokerGame()
-    + getInstance(): PokerGame
-    + addPlayer(player: Player): void
-    + getPlayers(): List<Player>
-    + findPlayerByName(name: String): Optional<Player>
-    ~ setBlindSettings(small: int, big: int, dynamic: boolean, handsPerLevel: int, increasePercent: int): void
-    + startHand(dealerIndex: int): void
-    + playHand(): void
-    - settleShowdown(): void
-  }
-  class Deck {
-    - cards: List<Card>
-    + reset(): void
-    + shuffle(): void
-    + draw(): Card
-  }
-  class Card {
-    + rank: Rank
-    + suit: Suit
-    + toString(): String
-  }
-  interface HandEvaluator {
-    + evaluate(cards: List<Card>): HandValue
-  }
-  class HoldemHandEvaluator {
-    + evaluate(cards: List<Card>): HandValue
-  }
-  class HandValue {
-    + rank: HandRank
-    + tieBreakers: List<Integer>
-    + compareTo(other: HandValue): int
-  }
-  class PotLayer {
-    - amount: int
-    - eligible: List<Player>
-  }
-  class InvalidBetException
-  class InsufficientChipsException
+class HumanPlayer {
+  - input: Scanner
+  + chooseAction(view: GameView): PlayerAction
 }
+
+class RandomBot {
+  + chooseAction(view: GameView): PlayerAction
+}
+
+class CautiousBot {
+  + chooseAction(view: GameView): PlayerAction
+}
+
+interface Bettable {
+  + placeBet(amount: int): void
+  + getChips(): int
+}
+
+interface TurnAnnouncer {
+  + getName(): String
+  + announceTurn(): void
+}
+
+class PokerGame {
+  - INSTANCE: PokerGame
+  - PokerGame()
+  - playerRegistry: PlayerRegistry
+  - deck: Deck
+  - communityCards: List<Card>
+  - handEvaluator: HandEvaluator
+  - roles: Map<SeatRole, Player>
+  - pot: int
+  + getInstance(): PokerGame
+  + addPlayer(player: Player): void
+  + getPlayers(): List<Player>
+  + startHand(dealerIndex: int): void
+  + playHand(): void
+}
+
+class PlayerRegistry {
+  - players: List<Player>
+  + add(player: Player): void
+  + findByName(name: String): Optional<Player>
+  + getAll(): List<Player>
+}
+
+class Deck {
+  - cards: List<Card>
+  + shuffle(): void
+  + draw(): Card
+}
+
+class Card {
+  + rank: Rank
+  + suit: Suit
+}
+
+class GameView {
+  + pot: int
+  + currentBet: int
+  + holeCards: List<Card>
+  + communityCards: List<Card>
+  + amountToCall(): int
+}
+
+class PlayerAction {
+  + type: ActionType
+  + amount: int
+}
+
+interface HandEvaluator {
+  + evaluate(cards: List<Card>): HandValue
+}
+
+class HoldemHandEvaluator {
+  + evaluate(cards: List<Card>): HandValue
+}
+
+class HandValue {
+  + rank: HandRank
+  + tieBreakers: List<Integer>
+  + compareTo(other: HandValue): int
+}
+
+class InvalidBetException
+class InsufficientChipsException
 
 enum ActionType {
   FOLD
@@ -177,6 +113,7 @@ enum ActionType {
   RAISE
   ALL_IN
 }
+
 enum HandRank {
   HIGH_CARD
   ONE_PAIR
@@ -189,27 +126,9 @@ enum HandRank {
   STRAIGHT_FLUSH
   ROYAL_FLUSH
 }
-enum Rank {
-  TWO
-  THREE
-  FOUR
-  FIVE
-  SIX
-  SEVEN
-  EIGHT
-  NINE
-  TEN
-  JACK
-  QUEEN
-  KING
-  ACE
-}
-enum Suit {
-  CLUBS
-  DIAMONDS
-  HEARTS
-  SPADES
-}
+
+enum Rank
+enum Suit
 enum SeatRole {
   DEALER
   SMALL_BLIND
@@ -224,44 +143,35 @@ TurnAnnouncer <|.. HumanPlayer
 TurnAnnouncer <|.. RandomBot
 HandEvaluator <|.. HoldemHandEvaluator
 
-PokerGame "1" *-- "1" PlayerRegistry : tracks
+PokerApplication ..> PokerGame
+PokerGame "1" *-- "1" PlayerRegistry : manages
 PlayerRegistry "1" o-- "0..8" Player : stores
 PokerGame "1" *-- "1" Deck : owns
+Deck "1" *-- "52" Card : contains
 PokerGame "1" *-- "0..5" Card : community cards
-Deck "1" *-- "52" Card
 Player "1" *-- "0..2" Card : hole cards
-PokerGame "1" --> "0..3" Player : assigns roles
-PokerGame "1" --> "1" HandEvaluator : uses
-PokerGame "1" ..> "0..N" PotLayer : creates side pots
-PokerGame ..> GameView : supplies decision data
-PokerGame ..> PlayerAction : applies
-Player ..> GameView : observes
-Player ..> PlayerAction : chooses
-Player ..> InvalidBetException
-Player ..> InsufficientChipsException
-HandEvaluator ..> HandValue : returns
+PokerGame ..> HandEvaluator : uses
+HandEvaluator ..> HandValue : calculates
+Player ..> GameView : receives
+Player ..> PlayerAction : returns
+PlayerAction --> ActionType
 Card --> Rank
 Card --> Suit
-PlayerAction --> ActionType
-HandValue --> HandRank
-PokerGuiApplication *-- PregameFrame
-PokerGuiApplication ..> PokerTableFrame : starts
-PokerTableFrame *-- TableCanvas
-PokerTableFrame *-- "0..8" Seat
-TableCanvas ..> FlyingChip : animates
-TableCanvas ..> ChipGroup
-TableCanvas ..> CardFace
-PokerTableFrame ..> GameOutputBridge : captures game output
-PokerApplication ..> PokerGame
-PokerGame ..> TurnAnnouncer : announces selected turns
-note right of TurnAnnouncer
-  announceTurn is a Java default method.
-  It prints a short turn message.
-end note
-PokerGuiApplication ..> PokerApplication : starts configured game
+PokerGame --> SeatRole
+Player ..> InvalidBetException
+Player ..> InsufficientChipsException
 
 note right of PokerGame
-  Singleton manager for the table state.
+  Singleton table manager.
 end note
 
+note right of TurnAnnouncer
+  announceTurn() is a default method
+  that prints a turn message.
+end note
+
+note right of PlayerRegistry
+  Generic class in Java:
+  PlayerRegistry<T extends Player>.
+end note
 @enduml
