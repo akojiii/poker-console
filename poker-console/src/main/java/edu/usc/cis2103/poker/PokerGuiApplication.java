@@ -137,6 +137,7 @@ public final class PokerGuiApplication {
 
             botModel.addElement("Random Bot");
             botModel.addElement("Cautious Bot");
+            botModel.addElement("Random Bot");
             updateSeatCount();
         }
 
