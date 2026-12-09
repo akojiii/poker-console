@@ -1,16 +1,6 @@
-# Console Texas Hold'em (CIS 2103)
-
+Console Texas Hold'em (CIS 2103)
 A Java Texas Hold'em project for CIS 2103 using simulated chips only.
-
-## Open in NetBeans
-
-1. Choose **File → Open Project** and select this `poker-console` folder.
-2. Run `edu.usc.cis2103.poker.PokerGuiApplication` for the graphical table and pregame setup, or `edu.usc.cis2103.poker.PokerApplication` for the console game.
-3. The default table has four seats: you, Random Bot, Cautious Bot, and a second Random Bot. The setup screen lets you add or remove either bot type.
-
-The project targets Java 17 or later.
-
-## Game features
+ Game features
 
 - Abstract `Player` with three subclasses: `HumanPlayer`, `RandomBot`, and `CautiousBot`.
 - `Bettable` defines `placeBet` and `getChips`. `TurnAnnouncer` has a default method that prints a turn message; the human and Random Bot implement it, while Cautious Bot uses only `Bettable`.
