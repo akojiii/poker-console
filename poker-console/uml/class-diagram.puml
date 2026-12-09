@@ -16,7 +16,7 @@ package "Application" {
     + main(args: String[]): void
     - configureAndStart(): void
   }
-  class PregameFrame <<JFrame>> {
+  class PregameFrame {
     - playerName: JTextField
     - startingChips: JSpinner
     - smallBlind: JSpinner
@@ -29,19 +29,19 @@ package "Application" {
     - openCustomBotSettings(): void
     - startGame(): void
   }
-  class PokerTableFrame <<JFrame>> {
+  class PokerTableFrame {
     - gameThread: Thread
     - strategySettings: BotStrategySettings
     - startGame(): void
     - receiveText(text: String, animate: boolean): void
     - awaitBoardReveal(street: String): void
   }
-  class TableCanvas <<JPanel>>
+  class TableCanvas
   class Seat
   class FlyingChip
-  class ChipGroup <<record>>
-  class CardFace <<record>>
-  class GameOutputBridge <<OutputStream>>
+  class ChipGroup
+  class CardFace
+  class GameOutputBridge
 }
 
 package "Game Domain" {
@@ -82,14 +82,14 @@ package "Game Domain" {
   interface Bettable {
     + placeBet(amount: int): void throws InvalidBetException, InsufficientChipsException
   }
-  class BotStrategySettings <<record>> {
+  class BotStrategySettings {
     + equitySamples: int
     + aggressionPercent: int
     + riskTolerancePercent: int
     + standard(): BotStrategySettings
     + customDefault(): BotStrategySettings
   }
-  class GameView <<record>> {
+  class GameView {
     + pot: int
     + currentBet: int
     + playerBet: int
@@ -102,7 +102,7 @@ package "Game Domain" {
     + opponentsRemaining: int
     + amountToCall(): int
   }
-  class PlayerAction <<record>> {
+  class PlayerAction {
     + type: ActionType
     + amount: int
     + of(type: ActionType): PlayerAction
@@ -116,7 +116,7 @@ package "Game Domain" {
 }
 
 package "Poker Engine" {
-  class PokerGame <<Singleton>> {
+  class PokerGame {
     - INSTANCE: PokerGame
     - playerRegistry: PlayerRegistry<Player>
     - deck: Deck
@@ -159,7 +159,7 @@ package "Poker Engine" {
     + shuffle(): void
     + draw(): Card
   }
-  class Card <<record>> {
+  class Card {
     + rank: Rank
     + suit: Suit
     + toString(): String
@@ -170,12 +170,12 @@ package "Poker Engine" {
   class HoldemHandEvaluator {
     + evaluate(cards: List<Card>): HandValue
   }
-  class HandValue <<record>> {
+  class HandValue {
     + rank: HandRank
     + tieBreakers: List<Integer>
     + compareTo(other: HandValue): int
   }
-  class PotLayer <<record>> {
+  class PotLayer {
     - amount: int
     - eligible: List<Player>
   }
@@ -271,6 +271,10 @@ TableCanvas ..> CardFace
 PokerTableFrame ..> GameOutputBridge : captures game output
 PokerApplication ..> PokerGame
 PokerGuiApplication ..> PokerApplication : starts configured game
+
+note right of PokerGame
+  Singleton manager for the table state.
+end note
 
 note right of SmartBot
   Restored first-iteration model:
