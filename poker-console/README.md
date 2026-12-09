@@ -12,5 +12,3 @@ A Java Texas Hold'em project for CIS 2103 using simulated chips only.
 - The game handles short raises, side pots, unmatched-chip refunds, ties, and odd chips.
 - Showdown compares standard hand categories and kickers. Players with no chips sit out; the game ends when fewer than two players have chips.
 - No real money is involved.
-
-The UML source drafts are in `uml/`; export them to PNG/PDF for submission.
